@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小売業 分析ダッシュボード</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Hiragino Sans','Meiryo',sans-serif; background:#f0f2f5; color:#333; }
+  header { background:linear-gradient(135deg,#1a237e,#283593); color:#fff; padding:20px 32px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.4rem; letter-spacing:.05em; }
+  header span { font-size:.85rem; opacity:.8; }
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; padding:24px 32px 0; }
+  .kpi { background:#fff; border-radius:12px; padding:20px 24px; box-shadow:0 2px 8px rgba(0,0,0,.07); border-left:4px solid; }
+  .kpi:nth-child(1){ border-color:#3f51b5; }
+  .kpi:nth-child(2){ border-color:#00897b; }
+  .kpi:nth-child(3){ border-color:#f57c00; }
+  .kpi:nth-child(4){ border-color:#c62828; }
+  .kpi .label { font-size:.78rem; color:#888; margin-bottom:6px; }
+  .kpi .value { font-size:1.7rem; font-weight:700; }
+  .kpi .sub   { font-size:.75rem; color:#aaa; margin-top:4px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; padding:20px 32px; }
+  .card { background:#fff; border-radius:12px; padding:20px 24px; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .card h2 { font-size:.95rem; color:#555; margin-bottom:16px; border-bottom:2px solid #e8eaf6; padding-bottom:8px; }
+  .card.full { grid-column:1/-1; }
+  canvas { max-height:260px; }
+  .badge-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .badge { padding:4px 12px; border-radius:20px; font-size:.8rem; font-weight:600; }
+  .badge.vip    { background:#fff8e1; color:#f57f17; }
+  .badge.good   { background:#e8f5e9; color:#2e7d32; }
+  .badge.normal { background:#e3f2fd; color:#1565c0; }
+  .badge.sleep  { background:#fce4ec; color:#b71c1c; }
+  footer { text-align:center; padding:20px; font-size:.75rem; color:#bbb; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 小売業 分析ダッシュボード</h1>
+  <span>データ期間: 2024年1月〜12月　|　生成日: 2026-03-26</span>
+</header>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="label">総売上金額</div>
+    <div class="value">¥9,240,020</div>
+    <div class="sub">2024年通年</div>
+  </div>
+  <div class="kpi">
+    <div class="label">総取引件数</div>
+    <div class="value">5,000 件</div>
+    <div class="sub">平均単価 ¥1,848</div>
+  </div>
+  <div class="kpi">
+    <div class="label">ユニーク顧客数</div>
+    <div class="value">500 人</div>
+    <div class="sub">購買実績あり</div>
+  </div>
+  <div class="kpi">
+    <div class="label">欠品発生率</div>
+    <div class="value">1.3%</div>
+    <div class="sub">12 / 900 SKU</div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card full">
+    <h2>📈 月次売上トレンド</h2>
+    <canvas id="monthlyChart"></canvas>
+  </div>
+  <div class="card">
+    <h2>🏪 店舗別売上比較</h2>
+    <canvas id="storeChart"></canvas>
+  </div>
+  <div class="card">
+    <h2>🗂️ カテゴリ別売上構成</h2>
+    <canvas id="catChart"></canvas>
+  </div>
+  <div class="card">
+    <h2>👥 顧客セグメント分布</h2>
+    <canvas id="segChart"></canvas>
+    <div class="badge-row">
+      <span class="badge vip">🥇 VIP: 114人</span>
+      <span class="badge good">🥈 優良: 151人</span>
+      <span class="badge normal">🥉 一般: 151人</span>
+      <span class="badge sleep">💤 休眠: 84人</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📦 カテゴリ別欠品件数</h2>
+    <canvas id="invChart"></canvas>
+  </div>
+</div>
+
+<footer>retail-analytics dashboard — 自動生成 by Claude Cowork</footer>
+
+<script>
+const COLORS = ['#3f51b5','#00897b','#f57c00','#c62828','#7b1fa2','#0288d1','#558b2f'];
+
+// 月次トレンド
+new Chart(document.getElementById('monthlyChart'), {
+  type:'bar',
+  data:{
+    labels:["1\u6708", "2\u6708", "3\u6708", "4\u6708", "5\u6708", "6\u6708", "7\u6708", "8\u6708", "9\u6708", "10\u6708", "11\u6708", "12\u6708"],
+    datasets:[{
+      label:'売上金額（円）',
+      data:[743232, 705046, 784436, 732268, 779820, 775434, 814018, 810416, 827172, 807318, 704500, 756360],
+      backgroundColor:'rgba(63,81,181,.7)',
+      borderColor:'#3f51b5', borderWidth:1,
+      borderRadius:4
+    }]
+  },
+  options:{ responsive:true, plugins:{legend:{display:false} } }
+});
+
+// 店舗別
+new Chart(document.getElementById('storeChart'), {
+  type:'bar',
+  data:{
+    labels:["S001_\u6e0b\u8c37", "S005_\u6a2a\u6d5c", "S004_\u9280\u5ea7", "S002_\u65b0\u5bbf", "S003_\u6c60\u888b"],
+    datasets:[{
+      data:[1971690, 1845294, 1835508, 1793878, 1793650],
+      backgroundColor:COLORS,
+      borderRadius:4
+    }]
+  },
+  options:{ responsive:true, indexAxis:'y', plugins:{legend:{display:false} } }
+});
+
+// カテゴリ円グラフ
+new Chart(document.getElementById('catChart'), {
+  type:'doughnut',
+  data:{
+    labels:["\u5bb6\u96fb", "\u65e5\u7528\u54c1", "\u8863\u6599", "\u98df\u54c1", "\u98f2\u6599"],
+    datasets:[{
+      data:[3513400, 1341140, 3091500, 916740, 377240],
+      backgroundColor:COLORS
+    }]
+  },
+  options:{ responsive:true }
+});
+
+// セグメント
+new Chart(document.getElementById('segChart'), {
+  type:'doughnut',
+  data:{
+    labels:["\u512a\u826f", "\u4e00\u822c", "VIP", "\u4f11\u7720"],
+    datasets:[{
+      data:[151, 151, 114, 84],
+      backgroundColor:['#ffd54f','#81c784','#64b5f6','#ef9a9a']
+    }]
+  },
+  options:{ responsive:true }
+});
+
+// 欠品
+new Chart(document.getElementById('invChart'), {
+  type:'bar',
+  data:{
+    labels:["\u5bb6\u96fb", "\u65e5\u7528\u54c1", "\u8863\u6599", "\u98df\u54c1", "\u98f2\u6599"],
+    datasets:[{
+      label:'欠品件数',
+      data:[2, 2, 3, 2, 3],
+      backgroundColor:'rgba(198,40,40,.7)',
+      borderRadius:4
+    }]
+  },
+  options:{ responsive:true, plugins:{legend:{display:false} } }
+});
+</script>
+</body>
+</html>
